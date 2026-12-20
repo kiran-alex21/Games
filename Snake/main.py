@@ -41,7 +41,7 @@ snakeHeadDImg = pygame.image.load(os.path.join(script_dir, "snakeHeadD.png")).co
 snakeHeadLImg = pygame.image.load(os.path.join(script_dir, "snakeHeadL.png")).convert()
 snakeHeadRImg = pygame.image.load(os.path.join(script_dir, "snakeHeadR.png")).convert()
 direction = "right"
-moveDelay = 200  # milliseconds
+moveDelay = 150  # milliseconds
 lastMoveTime = pygame.time.get_ticks()
 
 # Apple variables
@@ -67,6 +67,7 @@ while running:
                 elif state == "paused":
                     state = "playing"
                 elif state == "game over":
+                    # Reset Game variables
                     score = 0
                     snakeX = (WIDTH // 2 // snakeWidth) * snakeWidth
                     snakeY = (HEIGHT // 2 // snakeWidth) * snakeWidth
@@ -102,6 +103,7 @@ while running:
             elif direction == "right":
                 headX += snakeWidth
 
+            # Wrap snake round screen
             if headX < 0:
                 headX = WIDTH - snakeWidth
             elif headX >= WIDTH:
@@ -118,18 +120,18 @@ while running:
                 # Increase apples
                 if score <= 10:
                     currentApples = getApples(numApples)
-                elif score > 10:
+                elif score > 10 and score <= 15:
                     numApples = 3
-                    if score % 3 == 0:
+                    if score % 3 == 0 or score == 11:
                         currentApples = getApples(numApples)
                     else:
-                        currentApples.remove(applePos)
+                        currentApples.remove(applePos)  # Remove as eaten
                 elif score > 15:
                     numApples = 5
-                    if score % 5 == 0:
+                    if score % 5 == 0 or score == 16:
                         currentApples = getApples(numApples)
                     else:
-                        currentApples.remove(applePos)
+                        currentApples.remove(applePos)  # Remove as eaten
                 # Increse size and reset apples
                 score += 1
             else:
@@ -141,8 +143,9 @@ while running:
         
         # Draw snake
         for i, sqr in enumerate(snakeBody):
-            if i == 0:
+            if i == 0:  # Draw head using image
                 headRect = pygame.Rect(sqr, (snakeWidth, snakeWidth))
+                # Change head to reflect direction
                 if direction == "up":
                     screen.blit(snakeHeadUImg, headRect)
                 elif direction == "down":
@@ -152,8 +155,9 @@ while running:
                 elif direction == "right":
                     screen.blit(snakeHeadRImg, headRect)
             else:
-                pygame.draw.rect(screen, snakeColour, (sqr, (snakeWidth, snakeWidth)))
+                pygame.draw.rect(screen, snakeColour, (sqr, (snakeWidth, snakeWidth)))  # Draw snake body
         
+        # Check if ate self
         for i, sqr in enumerate(snakeBody[1:]):
             body = pygame.Rect(sqr, (snakeWidth, snakeWidth))
             if headRect.colliderect(body):
@@ -169,6 +173,7 @@ while running:
             else:
                 ateFood = False
     
+    # Display pause screen with current score
     elif state =="paused":
         screen.fill((168, 140, 74))
         pauseScore = f"Current Score: {score}"
@@ -180,6 +185,7 @@ while running:
         screen.blit(scoreText, scoreRect)
         screen.blit(continueText, continueRect)
     
+    # Display Game over screen with final score
     elif state == "game over":
         screen.fill((168, 140, 74))
         loseMessage = "You ate yourself, oh no!"
