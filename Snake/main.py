@@ -117,18 +117,19 @@ while running:
             snakeBody.insert(0, (headX, headY))
 
             if ateFood:
+                applePos = currentApples[0]
                 # Increase apples
                 if score <= 10:
                     currentApples = getApples(numApples)
                 elif score > 10 and score <= 15:
                     numApples = 3
-                    if score % 3 == 0 or score == 11:
+                    if score - 10 % 3 == 0:
                         currentApples = getApples(numApples)
                     else:
                         currentApples.remove(applePos)  # Remove as eaten
                 elif score > 15:
                     numApples = 5
-                    if score % 5 == 0 or score == 16:
+                    if score - 15 % 5 == 0:
                         currentApples = getApples(numApples)
                     else:
                         currentApples.remove(applePos)  # Remove as eaten
@@ -188,7 +189,7 @@ while running:
     # Display Game over screen with final score
     elif state == "game over":
         screen.fill((168, 140, 74))
-        loseMessage = "You ate yourself, oh no!"
+        loseMessage = "Oh no! You ate yourself!"
         scoreMessage = f"Final Score: {score}"
         restartMessage = "Press space to restart"
         loseText = font.render(loseMessage, True, textColour)
